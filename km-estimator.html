@@ -1,0 +1,268 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Annual Mileage Estimator</title>
+  <style>
+    body { font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif; margin: 24px; line-height: 1.35; }
+    .card { max-width: 880px; margin: 0 auto; border: 1px solid #e5e5e5; border-radius: 12px; padding: 18px; }
+    h1 { font-size: 18px; margin: 0 0 12px; }
+    .row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .q { border-top: 1px solid #f0f0f0; padding-top: 14px; margin-top: 14px; }
+    .q:first-of-type { border-top: none; padding-top: 0; margin-top: 0; }
+    .q label.title { font-weight: 600; display: block; margin-bottom: 8px; }
+    .opts { display: grid; gap: 6px; }
+    .opt { display: flex; align-items: center; gap: 8px; }
+    input[type="number"] { width: 160px; padding: 8px; border: 1px solid #ddd; border-radius: 8px; }
+    .result { position: sticky; top: 12px; align-self: start; border: 1px solid #e5e5e5; border-radius: 12px; padding: 14px; }
+    .big { font-size: 28px; font-weight: 800; }
+    .muted { color: #666; font-size: 13px; }
+    .breakdown { margin-top: 10px; font-size: 13px; color: #333; }
+    .breakdown div { display: flex; justify-content: space-between; gap: 12px; padding: 2px 0; }
+    .warn { color: #9a5b00; font-size: 12px; margin-top: 8px; }
+  </style>
+</head>
+
+<body>
+  <div class="card">
+    <h1>Annual Mileage Estimator</h1>
+
+    <div class="row">
+      <!-- FORM -->
+      <div>
+        <!-- Q8 -->
+        <div class="q">
+          <label class="title">8. How many days per week do you normally commute to the workplace?</label>
+          <div class="opts" data-q="commuteDays">
+            <label class="opt"><input type="radio" name="commuteDays" value="1">1</label>
+            <label class="opt"><input type="radio" name="commuteDays" value="2">2</label>
+            <label class="opt"><input type="radio" name="commuteDays" value="3">3</label>
+            <label class="opt"><input type="radio" name="commuteDays" value="4">4</label>
+            <label class="opt"><input type="radio" name="commuteDays" value="5">5</label>
+          </div>
+        </div>
+
+        <!-- Q9 -->
+        <div class="q">
+          <label class="title">9. What is the average round-way distance between your home and your main workplace? (km)</label>
+          <input type="number" id="commuteRoundTripKm" min="0" step="0.1" placeholder="e.g., 30" />
+          <div class="muted">Round-way = round trip (home → workplace → home).</div>
+        </div>
+
+        <!-- Q10 -->
+        <div class="q">
+          <label class="title">10. What is the main purpose of your company car?</label>
+          <div class="opts" data-q="carPurpose">
+            <label class="opt"><input type="radio" name="carPurpose" value="business">Business use (frequent client visits, business trips)</label>
+            <label class="opt"><input type="radio" name="carPurpose" value="mixed">Mixed use (business and personal)</label>
+            <label class="opt"><input type="radio" name="carPurpose" value="personal">Personal use (company car as a benefit)</label>
+          </div>
+        </div>
+
+        <!-- Q11 -->
+        <div class="q">
+          <label class="title">11. How often do you travel for business purposes (excluding home–work commuting)?</label>
+          <div class="opts" data-q="bizFreq">
+            <label class="opt"><input type="radio" name="bizFreq" value="yearly">Yearly (1–3 times/year)</label>
+            <label class="opt"><input type="radio" name="bizFreq" value="monthly">Monthly (1–3 times/month)</label>
+            <label class="opt"><input type="radio" name="bizFreq" value="weekly">Weekly (1–3 times/week)</label>
+            <label class="opt"><input type="radio" name="bizFreq" value="daily">Daily</label>
+          </div>
+        </div>
+
+        <!-- Q12 -->
+        <div class="q">
+          <label class="title">12. Estimated average distance per business trip (round trip)</label>
+          <div class="opts" data-q="bizDist">
+            <label class="opt"><input type="radio" name="bizDist" value="lt50">&lt; 50 km</label>
+            <label class="opt"><input type="radio" name="bizDist" value="50_100">50–100 km</label>
+            <label class="opt"><input type="radio" name="bizDist" value="100_300">100–300 km</label>
+            <label class="opt"><input type="radio" name="bizDist" value="gt400">&gt; 400 km</label>
+          </div>
+        </div>
+
+        <!-- Q13 -->
+        <div class="q">
+          <label class="title">13. How often do you usually take long personal trips (holidays, long weekends)?</label>
+          <div class="opts" data-q="longPersFreq">
+            <label class="opt"><input type="radio" name="longPersFreq" value="never">Never</label>
+            <label class="opt"><input type="radio" name="longPersFreq" value="1_3">1–3 trips per year</label>
+            <label class="opt"><input type="radio" name="longPersFreq" value="4_6">4–6 trips per year</label>
+            <label class="opt"><input type="radio" name="longPersFreq" value="monthly">Once a month</label>
+          </div>
+        </div>
+
+        <!-- Q14 -->
+        <div class="q">
+          <label class="title">14. Average distance per long personal trip (round trip)</label>
+          <div class="opts" data-q="longPersDist">
+            <label class="opt"><input type="radio" name="longPersDist" value="lt100">&lt; 100 km</label>
+            <label class="opt"><input type="radio" name="longPersDist" value="100_200">100–200 km</label>
+            <label class="opt"><input type="radio" name="longPersDist" value="200_400">200–400 km</label>
+            <label class="opt"><input type="radio" name="longPersDist" value="gt400">&gt; 400 km</label>
+          </div>
+        </div>
+
+        <!-- Q15 -->
+        <div class="q">
+          <label class="title">15. How often do you use your car for everyday personal activities (e.g., shopping, errands, taking children to school)?</label>
+          <div class="opts" data-q="dailyPersonalUse">
+            <label class="opt"><input type="radio" name="dailyPersonalUse" value="very">Very frequently</label>
+            <label class="opt"><input type="radio" name="dailyPersonalUse" value="freq">Frequently</label>
+            <label class="opt"><input type="radio" name="dailyPersonalUse" value="occ">Occasionally</label>
+            <label class="opt"><input type="radio" name="dailyPersonalUse" value="rare">Rarely</label>
+            <label class="opt"><input type="radio" name="dailyPersonalUse" value="almost">Almost never</label>
+          </div>
+        </div>
+      </div>
+
+      <!-- RESULT -->
+      <div class="result">
+        <div class="muted">Estimated annual mileage</div>
+        <div class="big" id="totalKm">—</div>
+        <div class="muted">km / year</div>
+
+        <div class="breakdown" id="breakdown"></div>
+
+        <div class="warn" id="warn"></div>
+      </div>
+    </div>
+  </div>
+
+<script>
+  // ====== CONFIG (replace with YOUR exact logic) ======
+  // Assumptions used only as a starter:
+  const WORK_WEEKS_PER_YEAR = 46; // typical: 46–48. Change to match your policy.
+  const BIZ_TRIPS_PER_YEAR = {
+    yearly: 2,      // "1–3 times/year" -> midpoint
+    monthly: 24,    // "1–3 times/month" -> 2*12
+    weekly: 104,    // "1–3 times/week" -> 2*52
+    daily: 220      // working days approx (exclude weekends)
+  };
+
+  const DIST_KM = {
+    // Use midpoints for ranges; tweak to your own approach
+    biz: {
+      lt50: 30,
+      "50_100": 75,
+      "100_300": 200,
+      gt400: 500
+    },
+    longPers: {
+      lt100: 80,
+      "100_200": 150,
+      "200_400": 300,
+      gt400: 550
+    }
+  };
+
+  const DAILY_PERSONAL_ADD_KM_PER_YEAR = {
+    almost: 500,
+    rare: 1500,
+    occ: 3000,
+    freq: 5000,
+    very: 8000
+  };
+
+  // Optional: if you want purpose to weight business/personal a bit
+  const PURPOSE_MULT = {
+    business: { biz: 1.2, personal: 0.7 },
+    mixed:    { biz: 1.0, personal: 1.0 },
+    personal: { biz: 0.6, personal: 1.2 }
+  };
+
+  // ====== HELPERS ======
+  function getRadio(name) {
+    const el = document.querySelector(`input[name="${name}"]:checked`);
+    return el ? el.value : null;
+  }
+
+  function num(id) {
+    const v = document.getElementById(id).value;
+    if (v === "" || v === null) return null;
+    const n = Number(v);
+    return Number.isFinite(n) ? n : null;
+  }
+
+  function fmt(n) {
+    return Math.round(n).toLocaleString("en-US");
+  }
+
+  function setWarn(msg) {
+    document.getElementById("warn").textContent = msg || "";
+  }
+
+  // ====== CORE CALC ======
+  function calculate() {
+    const commuteDays = Number(getRadio("commuteDays"));
+    const commuteRT = num("commuteRoundTripKm"); // round-trip km
+    const purpose = getRadio("carPurpose");
+
+    const bizFreq = getRadio("bizFreq");
+    const bizDist = getRadio("bizDist");
+
+    const longFreq = getRadio("longPersFreq");
+    const longDist = getRadio("longPersDist");
+
+    const dailyPersonalUse = getRadio("dailyPersonalUse");
+
+    // Basic validation
+    setWarn("");
+    if (!purpose) setWarn("Select car purpose to see a complete estimate.");
+
+    const mult = PURPOSE_MULT[purpose] || { biz: 1, personal: 1 };
+
+    // 1) Commuting
+    let commuting = 0;
+    if (commuteDays && commuteRT !== null) {
+      commuting = commuteDays * WORK_WEEKS_PER_YEAR * commuteRT;
+    }
+
+    // 2) Business trips
+    let business = 0;
+    if (bizFreq && bizDist) {
+      business = (BIZ_TRIPS_PER_YEAR[bizFreq] || 0) * (DIST_KM.biz[bizDist] || 0);
+      business *= mult.biz;
+    }
+
+    // 3) Long personal trips
+    let longPersonal = 0;
+    if (longFreq && longDist) {
+      const tripsPerYear =
+        longFreq === "never" ? 0 :
+        longFreq === "1_3" ? 2 :
+        longFreq === "4_6" ? 5 :
+        longFreq === "monthly" ? 12 : 0;
+
+      longPersonal = tripsPerYear * (DIST_KM.longPers[longDist] || 0);
+      longPersonal *= mult.personal;
+    }
+
+    // 4) Daily personal activities
+    let dailyPersonal = 0;
+    if (dailyPersonalUse) {
+      dailyPersonal = (DAILY_PERSONAL_ADD_KM_PER_YEAR[dailyPersonalUse] || 0) * mult.personal;
+    }
+
+    const total = commuting + business + longPersonal + dailyPersonal;
+
+    document.getElementById("totalKm").textContent = total > 0 ? fmt(total) : "—";
+
+    // Breakdown
+    const b = document.getElementById("breakdown");
+    b.innerHTML = `
+      <div><span>Commuting</span><strong>${commuting ? fmt(commuting) : "—"}</strong></div>
+      <div><span>Business trips</span><strong>${business ? fmt(business) : "—"}</strong></div>
+      <div><span>Long personal trips</span><strong>${longPersonal ? fmt(longPersonal) : "—"}</strong></div>
+      <div><span>Everyday personal use</span><strong>${dailyPersonal ? fmt(dailyPersonal) : "—"}</strong></div>
+    `;
+  }
+
+  // Recalculate on any change
+  document.addEventListener("input", calculate);
+  document.addEventListener("change", calculate);
+  calculate();
+</script>
+</body>
+</html>
